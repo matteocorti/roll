@@ -1,5 +1,11 @@
 ## Unreleased
 
+Use `roll '3d6>1<6'` to reroll both ones and sixes, or
+`roll '4d6>1k3+2'` to reroll ones, keep the highest three and add 2.
+Filters apply together to each die. Keep and drop operations run from
+left to right. Both `8d6-H-H-L-L` and `8d6HXHXLXLX` sum the middle four.
+Impossible filters and invalid selections report an error.
+
 Use `roll 'd6!'` to roll again on every maximum and add the results.
 Rolling 6, 6 and 4 gives 16. Each die explodes independently, so
 `roll '4d6!h3'` keeps the three highest totals after all extra rolls.

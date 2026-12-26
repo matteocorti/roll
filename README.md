@@ -123,17 +123,28 @@ explode forever (such as `d3!`) produces an error.
 
 ### Reroll filters
 
-It  is possible to specify restrictions on dice rolls telling which values to keep and which values to discard by putting a filter after the dice. If a value is to be discarded the dice is re-rolled until the result is valid value. You can specify to keep only values bigger (`>`), bigger or equal (`>=`), smaller (`<`), smaller or equal (`<=`) or different (`!=`) from a given number. The comparator is specified right after the the die specification (e.g., `1D6>2`).
+Put filters immediately after the die. Each die is rerolled until the
+same result passes every filter. Use `>`, `>=`, `<`, `<=`, `!=` or `<>`.
+For example, `3d6>1<6` rerolls both ones and sixes. Adding `!=4` leaves
+only 2, 3 and 5. A filter that rules out every face produces an error.
+Quote expressions in the shell to protect comparison signs.
 
-### Selective results
+### Keep and drop
 
-It is possible to keep only the `M` highest or lowest dices with the following notation:
+After filtering, apply modifiers from left to right. Each modifier acts
+on the dice still in play. Sum the remaining dice before applying arithmetic.
 
- * `NdXhM`: roll `N` dices with `X` sides and keep the highest `M` results (`M` must be less or equal `N`)
- * `NdXkM`: `K` for keep is equivalent to `H` for highest
- * `NdXlM`: roll `N` dices with `X` sides and keep the lowest `M` results (`M` must be less or equal `N`)
+* `hN` or `kN` keeps the highest N dice. `lN` keeps the lowest N.
+* `HX` or `-H` drops one highest die. `LX` or `-L` drops one lowest die.
+* You cannot keep more dice than remain or drop the last die.
 
-Or using the abbreviated notation `NdX-L` to drop the lowest and `NdX-H` to drop the highest result.
+For example, `roll '4d6>1k3+2'` rerolls ones, keeps the highest three
+dice and adds 2. With rolls of 1, 3, 5 and 6, `4d6k3l2` keeps 3, 5
+and 6 first, then 3 and 5, for a total of 8.
+
+Use `roll '8d6-H-H-L-L'` or `roll '8d6HXHXLXLX'` to sum the middle
+four of eight dice. Exploding dice also support chained selections,
+but a die cannot have both `!` and reroll filters.
 
 ### Series and repetitions
 
@@ -170,8 +181,10 @@ d%         rolls 2 10-sided dices: one represents the tens and
 expression   := term { "+" term | "-" term } .
 term         := number | factor [ ("*"|"x"|"/") number |
                 number ("*"|"/") factor | "(" expression ")" .
-factor       := number FilteredDice [ ("h"|"H"|"l"|"L"|"k"|"K") number ] | number FiltreredDice ("h"|"H"|"l"|"L") ("X") | FilteredDice .
-FilteredDice := dice | dice "!" | dice (">"|">="|"<"|"<="|"!=") number .
+factor       := number | FilteredDice | number FilteredDice { selection } .
+selection    := ("h"|"H"|"k"|"K"|"l"|"L") number | ("h"|"H"|"k"|"K"|"l"|"L") "X" | "-H" | "-L" | "-h" | "-l" .
+FilteredDice := dice "!" | dice { filter } .
+filter       := (">"|">="|"<"|"<="|"!="|"<>") number .
 dice         := "d" | "D" | "w" | "W" | "t" | "T" [ number | "%" | "F" | "f" | "X" ]
 ```
 

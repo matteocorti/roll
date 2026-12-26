@@ -87,6 +87,8 @@ return D66;
 "against"   { return AGAINST; }
 
 f|F         { return FUDGE;   }
+"-"[hH]     { return DROP_HIGH; }
+"-"[lL]     { return DROP_LOW;  }
 h|H|k|K     { return HIGH;    }
 l|L         { return LOW;     }
 X           { return X;       }

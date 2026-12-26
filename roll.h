@@ -84,8 +84,8 @@
 #define OP_DICE    4 /*!< N-sided dice node                  */
 #define OP_PLUS    5 /*!< Addition node                      */
 #define OP_MINUS   6 /*!< Subtraction node                   */
-#define OP_HIGH    7 /*!< Keep highest results node          */
-#define OP_LOW     8 /*!< Keep lowest results node           */
+#define OP_SELECT  7 /*!< Contiguous slice of a sorted pool  */
+#define OP_FILTER  8 /*!< Die with simultaneous filters      */
 #define OP_GT      9 /*!< Keep results greater than          */
 #define OP_GE     10 /*!< Keep results greater or equal than */
 #define OP_LT     11 /*!< Keep results less than             */
@@ -123,6 +123,8 @@ extern int roll_expression ( struct ir_node * node, int print );
 struct ir_node * allocate_node ( void  );
 struct ir_node * new_number    ( int number );
 struct ir_node * new_op        ( unsigned short int op, struct ir_node * left, struct ir_node * right);
+struct ir_node * select_dice(struct ir_node *pool, int highest, int count);
+struct ir_node * new_filtered_dice(struct ir_node *dice, struct ir_node *filters);
 struct ir_node * new_exploding_dice(struct ir_node *dice);
 struct ir_node * new_dice      ( struct ir_node *  sides);
 

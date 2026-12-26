@@ -1,3 +1,4 @@
+* Unreleased: Stack reroll filters and keep/drop modifiers, including `-H` and `-L` (issue #10).
 * Unreleased: Added exploding dice (`d6!`). Each maximum adds another roll before keep or drop modifiers apply.
 * Unreleased: Added Blood Bowl block dice (`db`, `2db`, `3db`) with attacker or defender choice.
 * 2026-12-26, 2.8.0: Added `D66` for tens and units rolls. Use `d66` for a 66-sided die.

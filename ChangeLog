@@ -1,5 +1,12 @@
 2026-12-26  Matteo Corti  <matteo@corti.li>
 
+	* parser.y, scanner.l: Allow multiple filters and chained selections.
+	Accept -H and -L as aliases for HX and LX (issue #10).
+	* roll.c, roll.h: Validate filters together and apply selections
+	left to right on a single sorted pool. Update command-line help.
+	* tests/dices.test: Check stacked rolls and invalid combinations.
+	* README.md, roll.1.in: Update syntax and examples.
+
 	* scanner.l, parser.y: Parse exploding dice with ! and preserve
 	the != filter (issue #8).
 	* roll.c, roll.h: Accumulate maximum rolls with overflow checks.

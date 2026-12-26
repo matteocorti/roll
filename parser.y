@@ -49,6 +49,7 @@
 %token DIV
 %token EXPLODE
 %token FUDGE
+%token DROP_HIGH DROP_LOW
 %token HIGH
 %token LCURLY
 %token LOW
@@ -69,7 +70,8 @@
 
 %type <int_type> block_choice
 %type <node> dice
-%type <node> filtered_dice
+%type <node> filtered_dice pool filters
+%type <int_type> comparator
 %type <node> term
 %type <node> factor
 %type <node> expression
@@ -212,91 +214,18 @@ expression : term {
 }
 ;
 
-factor   :   NUMBER filtered_dice {
+factor : pool          { $$ = $1; }
+| filtered_dice        { $$ = $1; }
+| NUMBER               { $$ = new_number($1); }
+;
 
-#ifdef DEBUG
-  if (debug_flag > 0) {
-    printf("[DBG] [PARSE] factor: %i filtered_dice\n", $1);
-  }
-#endif
-  
-  $$ = new_op(OP_REP, new_number($1), $2);
-  
-}
-| NUMBER filtered_dice HIGH NUMBER {
-
-#ifdef DEBUG
-  if (debug_flag > 0) {
-    printf("[DBG] [PARSE] factor: %i filtered_dice HIGH NUMBER\n", $1);
-  }
-#endif
-
-  if ($4 > $1) {
-    error("the number of kept dices must be lower than the actual dices");
-  }
-
-  $$ = new_op(OP_HIGH, new_number($4), new_op(OP_REP, new_number($1), $2));
-
-}
-| NUMBER filtered_dice LOW NUMBER {
-
-#ifdef DEBUG
-  if (debug_flag > 0) {
-    printf("[DBG] [PARSE] factor: %i filtered_dice LOW NUMBER\n", $1);
-  }
-#endif
-
-  if ($4 > $1) {
-    error("the number of kept dices must be lower than the actual dices");
-  }
-
-  $$ = new_op(OP_LOW, new_number($4), new_op(OP_REP, new_number($1), $2));
-
-}
-| NUMBER filtered_dice LOW X {
-
-#ifdef DEBUG
-  if (debug_flag > 0) {
-    printf("[DBG] factor: %i filtered_dice MINUS LOW\n", $1);
-  }
-#endif
-
-  if ($1 <= 1) {
-    error("the number of dices must be greater than 1");
-  }
-
-  $$ = new_op(OP_HIGH, new_number($1-1), new_op(OP_REP, new_number($1), $2));
-  
-}
-| NUMBER filtered_dice HIGH X {
-
-#ifdef DEBUG
-  if (debug_flag > 0) {
-    printf("[DBG] [PARSE] factor: %i filtered_dice MINUS HIGH\n", $1);
-  }
-#endif
-
-  if ($1 <= 1) {
-    error("the number of dices must be greater than 1");
-  }
-
-  $$ = new_op(OP_LOW, new_number($1-1), new_op(OP_REP, new_number($1), $2));
-
-}
-| filtered_dice {
-
-#ifdef DEBUG
-  if (debug_flag > 0) {
-    printf("[DBG] factor: filtered_dice\n");
-  }
-#endif
-
-  $$ = $1;
-  
-}
-| NUMBER {
- $$ = new_number($1);
-}
+pool : NUMBER filtered_dice { $$ = new_op(OP_REP, new_number($1), $2); }
+| pool HIGH NUMBER { $$ = select_dice($1, TRUE, $3); }
+| pool LOW NUMBER  { $$ = select_dice($1, FALSE, $3); }
+| pool HIGH X      { $$ = select_dice($1, FALSE, -1); }
+| pool LOW X       { $$ = select_dice($1, TRUE, -1); }
+| pool DROP_HIGH   { $$ = select_dice($1, FALSE, -1); }
+| pool DROP_LOW    { $$ = select_dice($1, TRUE, -1); }
 ;
 
 term     : factor {
@@ -319,28 +248,20 @@ term     : factor {
 }
 ;
 
-filtered_dice : dice {
-  $$ = $1;
-}
-| dice EXPLODE {
-  $$ = new_exploding_dice($1);
-}
-| dice GT NUMBER {
-  $$ = new_op(OP_GT, $1, new_number($3));
-  
-}
-| dice GE NUMBER {
-  $$ = new_op(OP_GE, $1, new_number($3));
-}
-| dice LT NUMBER {
-  $$ = new_op(OP_LT, $1, new_number($3));
-}
-| dice LE NUMBER {
-  $$ = new_op(OP_LE, $1, new_number($3));
-}
-| dice NE NUMBER {
-  $$ = new_op(OP_NE, $1, new_number($3));
-}
+filtered_dice : dice { $$ = $1; }
+| dice EXPLODE { $$ = new_exploding_dice($1); }
+| dice filters { $$ = new_filtered_dice($1, $2); }
+;
+
+filters : comparator NUMBER { $$ = new_op($1, new_number($2), NULL); }
+| filters comparator NUMBER { $$ = new_op($2, new_number($3), $1); }
+;
+
+comparator : GT { $$ = OP_GT; }
+| GE { $$ = OP_GE; }
+| LT { $$ = OP_LT; }
+| LE { $$ = OP_LE; }
+| NE { $$ = OP_NE; }
 ;
 
 dice       : DICE NUMBER {

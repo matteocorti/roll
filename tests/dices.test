@@ -49,3 +49,38 @@ echo "$trace" | awk '
     /^[0-9]+$/ { result = $1; seen++ }
     END { exit !(count == 3 && !total && seen == 1 && result == sum - lowest) }
 ' || exit 1
+
+# Filters constrain the same roll. Selections narrow the remaining pool.
+test_expression 9 '4d6>1k3'
+test_expression 9 '3d6>1<6'
+test_expression 12 '8d6-H-H-L-L'
+test_expression 12 '8d6HXHXLXLX'
+test_expression 6 '4d6k3l2'
+test_expression 8 '8d6>=2<=5!=4<>2k6l4-H-L+2'
+test_expression 5 '6d6!h5l3HX-1'
+test_expression 6 '4d6>1<6k3LX'
+test_expression 33 'D66>16<41!=22'
+test_expression 9 'd6X>7<10'
+
+for expr in 'd6>4<3' 'd6>1<4!=2!=3' 'd6>2147483647' 'D66>16<21' \
+            'd6X>6<8' '4d6k2l3' '2d6-H-L' '4d6k0HX' 'd6>3<6'; do
+    if ./roll --test "$expr" >/dev/null 2>&1; then
+        echo "Unexpectedly accepted $expr in test mode"
+        exit 1
+    fi
+done
+
+# Verify the actual surviving values, including duplicates, against the trace.
+trace=$(./roll -v '8d6>1<6!=4k6l4-H-L+2') || exit 1
+echo "$trace" | awk '
+    /^d6 -> / {
+        if ($3 > 1 && $3 < 6 && $3 != 4) freq[$3]++
+        next
+    }
+    /^[0-9]+$/ { result = $1; seen++ }
+    END {
+        for (v = 2; v <= 5; v++)
+            for (i = 0; i < freq[v]; i++) sorted[++n] = v
+        exit !(n == 8 && seen == 1 && result == sorted[4] + sorted[5] + 2)
+    }
+' || exit 1

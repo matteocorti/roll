@@ -59,6 +59,7 @@ void usage() {
 #ifdef DEBUG
   printf(" -d, --debug        debugging output\n");
 #endif
+  printf("\nStack filters before keep/drop modifiers, e.g. '4d6>1<6k3-L'\n");
   printf("\nExploding dice: append ! to roll again and add on every maximum (e.g. 2d6!)\n");
   printf("\nBlock dice: db, 2db, 3db, 2db for, 2db against, -- -2db, -- -3db\n");
   printf("\nPlease see the %s(1) man page for full documentation\n\n", PACKAGE_NAME);
@@ -534,21 +535,85 @@ struct ir_node *new_exploding_dice(struct ir_node *dice) {
   return new_op(OP_EXPLODE, dice, new_number(max));
 }
 
-static void check_filter_possible( struct ir_node * dice, unsigned short int op, int limit ) {
-  int min;
-  int max;
+/* A sequence of keep/drop operations always leaves one sorted slice.
+ * Store its offset in right and its length in value. A count of -1
+ * drops one die from the opposite end. */
+struct ir_node *select_dice(struct ir_node *pool, int highest, int count) {
+  if (pool->op == OP_REP) {
+    pool = new_op(OP_SELECT, pool, new_number(0));
+    pool->value = pool->left->left->value;
+  }
+  if (count == -1) {
+    if (pool->value <= 1) error("Cannot drop the last die");
+    count = pool->value - 1;
+  }
+  if (count > pool->value) error("Cannot keep more dice than remain");
+  if (highest) pool->right->value += pool->value - count;
+  pool->value = count;
+  return pool;
+}
 
+static int matches_filters(const struct ir_node *filter, int value) {
+  for (; filter; filter = filter->right) {
+    int limit = filter->left->value;
+    switch (filter->op) {
+    case OP_GT: if (value <= limit) return FALSE; break;
+    case OP_GE: if (value < limit) return FALSE; break;
+    case OP_LT: if (value >= limit) return FALSE; break;
+    case OP_LE: if (value > limit) return FALSE; break;
+    case OP_NE: if (value == limit) return FALSE; break;
+    }
+  }
+  return TRUE;
+}
+
+/* Check reachability before rerolling. For dNX, search factor pairs
+ * with the smaller factor first, avoiding a scan of all N*N products. */
+static int possible_result(struct ir_node *dice, struct ir_node *filters,
+                           long long lo, long long hi) {
+  if (lo > hi) return FALSE;
+  if (dice->op == OP_TIMES) {
+    int n = dice->left->right->value;
+    for (long long a = 1; a <= n && a*a <= hi; ++a) {
+      long long b = (lo + a - 1) / a;
+      if (b < a) b = a;
+      for (; b <= n && a*b <= hi; ++b) {
+        if (matches_filters(filters, a*b)) return TRUE;
+      }
+    }
+    return FALSE;
+  }
+
+  /* D66 has gaps between decades. The legacy two-die sum has
+   * the same range. Other dice only have holes from exclusions. */
+  int d66 = dice->op == OP_PLUS || dice->right->value == D66_DICE;
+  for (long long v = lo; v <= hi; ++v) {
+    if (d66 && (v % 10 < 1 || v % 10 > 6)) continue;
+    if (matches_filters(filters, v)) return TRUE;
+  }
+  return FALSE;
+}
+
+struct ir_node *new_filtered_dice(struct ir_node *dice, struct ir_node *filters) {
+  int min, max;
   if (!direct_dice_range(dice, &min, &max)) {
-    return;
+    min = dice->op == OP_TIMES ? 1 : 11;
+    max = dice->op == OP_TIMES ? INT_MAX : 66;
   }
 
-  if ((op == OP_GT && max <= limit) ||
-      (op == OP_GE && max <  limit) ||
-      (op == OP_LT && min >= limit) ||
-      (op == OP_LE && min >  limit) ||
-      (op == OP_NE && min == max && min == limit)) {
-    error("Impossible dice filter");
+  /* Widen before adjusting strict bounds at INT_MAX. */
+  long long lo = min, hi = max;
+  for (struct ir_node *f = filters; f; f = f->right) {
+    long long limit = f->left->value;
+    switch (f->op) {
+    case OP_GT: if (lo <= limit) lo = limit + 1; break;
+    case OP_GE: if (lo < limit) lo = limit; break;
+    case OP_LT: if (hi >= limit) hi = limit - 1; break;
+    case OP_LE: if (hi > limit) hi = limit; break;
+    }
   }
+  if (!possible_result(dice, filters, lo, hi)) error("Impossible dice filter");
+  return new_op(OP_FILTER, dice, filters);
 }
 
 /*!
@@ -559,14 +624,10 @@ static void check_filter_possible( struct ir_node * dice, unsigned short int op,
  */
 int roll_expression ( struct ir_node * node, int print ) {
 
-  int  high;
   int  i;
   int  limit;
-  int  low;
-  int  repetitions;
   int  return_value = 0;
   int  tmp;
-  int * results;
 
   struct ir_node * cur;
 
@@ -626,115 +687,32 @@ int roll_expression ( struct ir_node * node, int print ) {
       break;
     }
       
-    case OP_HIGH:
-
-      repetitions = roll_expression(cur->right->left,  FALSE);
-      high        = roll_expression(cur->left, FALSE);      
-
-      /* array to store the results to sort */
-      if (!(results = malloc(sizeof(int)*repetitions))) {
-        error("Out of memory");
+    case OP_SELECT: {
+      struct ir_node *pool = cur->left;
+      int n = pool->left->value;
+      int first = cur->right->value;
+      if (!n) break;
+      int *results = calloc(n, sizeof(*results));
+      if (!results) error("Out of memory");
+      for (i = 0; i < n; ++i) {
+        results[i] = roll_expression(pool->right, FALSE);
       }
-      
-      for(i=0; i<repetitions; i++) {
-        results[i] = roll_expression(cur->right->right, FALSE);
+      qsort(results, n, sizeof(*results), compare);
+      for (i = first; i < first + cur->value; ++i) {
+        sum = checked_sum(sum, results[i]);
       }
-      qsort(results, repetitions, sizeof(int), &compare);
-
-      for(i=(repetitions-high); i<repetitions; i++) {
-        sum = checked_sum( sum, results[i] );
-      }
-      
       free(results);
-      
       break;
-      
-    case OP_LOW:
-      
-      repetitions = roll_expression(cur->right->left,  FALSE);
-      low         = roll_expression(cur->left, FALSE);
-      
-      if (cur->right->left != NULL) {
-        repetitions = roll_expression(cur->right->left, FALSE);
+    }
+
+    case OP_FILTER:
+      for (;;) {
+        sum = roll_expression(cur->left, FALSE);
+        if (matches_filters(cur->right, sum)) break;
+        if (test) error("Fixed test roll cannot satisfy filters");
       }
-                  
-      /* array to store the results to sort */
-      if (!(results = malloc(sizeof(int)*repetitions))) {
-        error("Out of memory");
-      }
-      
-      for(i=0; i<repetitions; i++) {
-        results[i] = roll_expression(cur->right->right, FALSE);
-      }
-      qsort(results, repetitions, sizeof(int), &compare);
-      for(i=0; i<low; i++) {
-        sum = checked_sum( sum, results[i] );
-      }
-      
-      free(results);
-      
       break;
 
-    case OP_GT:
-      
-      limit = roll_expression(cur->right, FALSE);
-      check_filter_possible(cur->left, cur->op, limit);
-      tmp   = roll_expression(cur->left,  FALSE);
-      while (tmp <= limit) {
-        tmp = roll_expression(cur->left, FALSE);
-      }
-      sum = checked_sum( sum, tmp );
-      
-      break;
-      
-    case OP_GE:
-      
-      limit = roll_expression(cur->right, FALSE);
-      check_filter_possible(cur->left, cur->op, limit);
-      tmp   = roll_expression(cur->left,  FALSE);
-      while (tmp < limit) {
-        tmp = roll_expression(cur->left, FALSE);
-      }
-      sum = checked_sum( sum, tmp );
-      
-      break;
-      
-    case OP_LT:
-      
-      limit = roll_expression(cur->right, FALSE);
-      check_filter_possible(cur->left, cur->op, limit);
-      tmp   = roll_expression(cur->left,  FALSE);
-      while (tmp >= limit) {
-        tmp = roll_expression(cur->left, FALSE);
-      }
-      sum = checked_sum( sum, tmp );
-      
-      break;
-      
-    case OP_LE:
-      
-      limit = roll_expression(cur->right, FALSE);
-      check_filter_possible(cur->left, cur->op, limit);
-      tmp   = roll_expression(cur->left,  FALSE);
-      while (tmp > limit) {
-        tmp = roll_expression(cur->left, FALSE);
-      }
-      sum = checked_sum( sum, tmp );
-      
-      break;
-      
-    case OP_NE:
-      
-      limit = roll_expression(cur->right, FALSE);
-      check_filter_possible(cur->left, cur->op, limit);
-      tmp   = roll_expression(cur->left,  FALSE);
-      while (tmp == limit) {
-        tmp = roll_expression(cur->left, FALSE);
-      }
-      sum = checked_sum( sum, tmp );
-      
-      break;
-      
     default :
       
       fprintf(stderr, "Implementation error: unknown IR node with code %i\n", cur->op);
@@ -767,8 +745,8 @@ void print_node( struct ir_node * node) {
   case OP_MINUS:  printf("-"); break;
   case OP_TIMES:  printf("*"); break;
   case OP_DIV:    printf("/"); break;
-  case OP_HIGH:   printf("high"); break;
-  case OP_LOW:    printf("low"); break;
+  case OP_SELECT: printf("keep %i", node->value); break;
+  case OP_FILTER: printf("filter"); break;
   case OP_GT:     printf(">"); break;
   case OP_GE:     printf(">="); break;
   case OP_LT:     printf("<"); break;
