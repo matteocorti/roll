@@ -1,5 +1,12 @@
 ## Unreleased
 
+Source builds no longer require `pkg.m4` to generate a working
+`configure` script. This addresses the failure reported on FreeBSD
+in [#14](https://github.com/matteocorti/roll/issues/14). Without
+`pkg-config`, configuration warns and skips Bash completion by default.
+Use `--with-bash-completion-dir=PATH` to install it in a specific
+directory or `--without-bash-completion-dir` to disable it explicitly.
+
 Use `roll '10+-d6'` or `roll '10±d6'` to add even rolls to 10 and
 subtract odd rolls. With `roll '+-d6!'`, only consecutive repeats of
 an initial 5 or 6 count. For example, 5, 5, 6 gives -10. The rule

@@ -32,33 +32,32 @@ esac
 
 AC_SUBST(PACKAGE_DATE, `date "+%Y-%m-%d"`)
 
-AC_CHECK_PROG([PKG_CONFIG], [pkg-config], [yes], [no])
+dnl Use only Autoconf macros so autoreconf works without pkg.m4.
+AC_ARG_WITH([bash-completion-dir],
+  [AS_HELP_STRING([--with-bash-completion-dir@<:@=PATH@:>@],
+    [install Bash completion in PATH (default: auto-detect)])],
+  [], [with_bash_completion_dir=yes])
 
-if test "$PKG_CONFIG" = "yes"; then
-
-  #bash complete
-  AC_ARG_WITH([bash-completion-dir],
-      AS_HELP_STRING([--with-bash-completion-dir[=PATH]],
-          [Install the bash auto-completion script in this directory. @<:@default=yes@:>@]),
-      [],
-      [with_bash_completion_dir=yes])
-
-  if test "x$with_bash_completion_dir" = "xyes"; then
-      PKG_CHECK_MODULES([BASH_COMPLETION], [bash-completion >= 2.0],
-          [BASH_COMPLETION_DIR="`pkg-config --variable=completionsdir bash-completion`"],
-          [BASH_COMPLETION_DIR="$datadir/bash-completion/completions"])
-  else
-      BASH_COMPLETION_DIR="$with_bash_completion_dir"
-  fi
-
-else
-
-  AC_MSG_WARN([pkg-config not found, skipping bash completion])
-
-fi
+BASH_COMPLETION_DIR=
+AS_CASE([$with_bash_completion_dir],
+  [no], [],
+  [yes], [
+    AC_PATH_PROG([PKG_CONFIG], [pkg-config])
+    AS_IF([test -z "$PKG_CONFIG"], [
+      AC_MSG_WARN([pkg-config not found, skipping bash completion])
+    ], [
+      AS_IF(["$PKG_CONFIG" --atleast-version=2.0 bash-completion], [
+        BASH_COMPLETION_DIR=$("$PKG_CONFIG" --variable=completionsdir bash-completion) || BASH_COMPLETION_DIR=
+      ])
+      AS_IF([test -z "$BASH_COMPLETION_DIR"], [
+        BASH_COMPLETION_DIR="$datadir/bash-completion/completions"
+      ])
+    ])
+  ],
+  [BASH_COMPLETION_DIR="$with_bash_completion_dir"])
 
 AC_SUBST([BASH_COMPLETION_DIR])
-AM_CONDITIONAL([ENABLE_BASH_COMPLETION],[test "x$with_bash_completion_dir" != "xno"])
+AM_CONDITIONAL([ENABLE_BASH_COMPLETION], [test -n "$BASH_COMPLETION_DIR"])
 
 AC_CONFIG_FILES([roll.1 VERSION roll.spec])
 AC_OUTPUT

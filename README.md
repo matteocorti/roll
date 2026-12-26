@@ -4,7 +4,22 @@ roll is a program to roll dices specified in a simple and intuitive way.
 
 ![](https://img.shields.io/github/v/release/matteocorti/roll)&nbsp;![](https://img.shields.io/github/downloads/matteocorti/roll/latest/total)&nbsp;![](https://img.shields.io/github/downloads/matteocorti/roll/total)&nbsp;![](https://img.shields.io/github/license/matteocorti/roll)&nbsp;![](https://img.shields.io/github/stars/matteocorti/roll)&nbsp;![](https://img.shields.io/github/forks/matteocorti/roll)
 
-see INSTALL on how to compile and install roll and the man page for instructions
+## Building from source
+
+From a Git checkout, run `./regen.sh`, then `./configure` and `make`.
+Release archives already include `configure`. See [INSTALL](INSTALL) for
+installation instructions.
+
+Bash completion is optional. Generating `configure` does not require
+`pkg.m4`. By default, `configure` uses `pkg-config` to find the completion
+directory for `bash-completion` 2.0 or newer. If the lookup fails, the
+script goes under `bash-completion/completions` in the configured data
+directory. If `pkg-config` itself is missing, configuration warns and
+skips completion. You can override detection with either option:
+
+- `./configure --with-bash-completion-dir=PATH` installs the script in
+  the specified directory when you run `make install`.
+- `./configure --without-bash-completion-dir` disables completion.
 
 ## Synopsis
 

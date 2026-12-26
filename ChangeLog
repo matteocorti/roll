@@ -1,5 +1,10 @@
 2026-12-26  Matteo Corti  <matteo@corti.li>
 
+	* configure.ac: Replace PKG_CHECK_MODULES with an optional
+	pkg-config lookup for Bash completion. Honor explicit directories
+	and disable installation when no directory is selected (issue #14).
+	* README.md: Document source builds and completion options.
+
 	* scanner.l, parser.y: Parse +-dN and ±dN with an optional base
 	value and explosion suffix (issue #12).
 	* roll.c, roll.h: Add even faces and subtract odd faces. Count
