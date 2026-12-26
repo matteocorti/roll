@@ -100,6 +100,7 @@ X           { return X;       }
 "<"         { return LT; }
 "<="        { return LE; }
 "!="        { return NE; }
+"!"         { return EXPLODE; }
 "<>"        { return NE; }
 "%"         { return PERCENT; }
 ,           { return COMMA;   }

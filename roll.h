@@ -92,6 +92,7 @@
 #define OP_LE     12 /*!< Keep results less or equal than    */
 #define OP_NE     13 /*!< Keep results different from        */
 #define OP_REP    14 /*!< Number of rolls (repetitions)      */
+#define OP_EXPLODE 15 /*!< Accumulate maximum rolls          */
 
 /**
  * @struct ir_node
@@ -122,6 +123,7 @@ extern int roll_expression ( struct ir_node * node, int print );
 struct ir_node * allocate_node ( void  );
 struct ir_node * new_number    ( int number );
 struct ir_node * new_op        ( unsigned short int op, struct ir_node * left, struct ir_node * right);
+struct ir_node * new_exploding_dice(struct ir_node *dice);
 struct ir_node * new_dice      ( struct ir_node *  sides);
 
 #ifdef DEBUG

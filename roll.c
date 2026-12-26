@@ -59,6 +59,7 @@ void usage() {
 #ifdef DEBUG
   printf(" -d, --debug        debugging output\n");
 #endif
+  printf("\nExploding dice: append ! to roll again and add on every maximum (e.g. 2d6!)\n");
   printf("\nBlock dice: db, 2db, 3db, 2db for, 2db against, -- -2db, -- -3db\n");
   printf("\nPlease see the %s(1) man page for full documentation\n\n", PACKAGE_NAME);
 
@@ -525,6 +526,14 @@ static int direct_dice_range( struct ir_node * node, int * min, int * max ) {
   return TRUE;
 }
 
+struct ir_node *new_exploding_dice(struct ir_node *dice) {
+  int min, max;
+  if (!direct_dice_range(dice, &min, &max) || min == max || min < 1) {
+    error("Exploding dice require at least two positive faces");
+  }
+  return new_op(OP_EXPLODE, dice, new_number(max));
+}
+
 static void check_filter_possible( struct ir_node * dice, unsigned short int op, int limit ) {
   int min;
   int max;
@@ -556,7 +565,6 @@ int roll_expression ( struct ir_node * node, int print ) {
   int  low;
   int  repetitions;
   int  return_value = 0;
-  int  sides;
   int  tmp;
   int * results;
 
@@ -584,6 +592,17 @@ int roll_expression ( struct ir_node * node, int print ) {
       sum = roll_dice( roll_expression(cur->right, FALSE) );
       break;
       
+    case OP_EXPLODE:
+      limit = cur->right->value;
+      do {
+        tmp = roll_expression(cur->left, FALSE);
+        sum = checked_sum(sum, tmp);
+        if (test && tmp == limit) {
+          error("Fixed test roll would explode forever");
+        }
+      } while (tmp == limit);
+      break;
+
     case OP_PLUS:
       sum = checked_sum( roll_expression( cur->left,  FALSE ),
                          roll_expression( cur->right, FALSE ) );
@@ -609,7 +628,6 @@ int roll_expression ( struct ir_node * node, int print ) {
       
     case OP_HIGH:
 
-      sides       = roll_expression(cur->right->right->right, FALSE);
       repetitions = roll_expression(cur->right->left,  FALSE);
       high        = roll_expression(cur->left, FALSE);      
 
@@ -619,7 +637,7 @@ int roll_expression ( struct ir_node * node, int print ) {
       }
       
       for(i=0; i<repetitions; i++) {
-        results[i] = roll_dice(sides);
+        results[i] = roll_expression(cur->right->right, FALSE);
       }
       qsort(results, repetitions, sizeof(int), &compare);
 
@@ -633,7 +651,6 @@ int roll_expression ( struct ir_node * node, int print ) {
       
     case OP_LOW:
       
-      sides       = roll_expression(cur->right->right->right, FALSE);
       repetitions = roll_expression(cur->right->left,  FALSE);
       low         = roll_expression(cur->left, FALSE);
       
@@ -647,7 +664,7 @@ int roll_expression ( struct ir_node * node, int print ) {
       }
       
       for(i=0; i<repetitions; i++) {
-        results[i] = roll_dice(sides);
+        results[i] = roll_expression(cur->right->right, FALSE);
       }
       qsort(results, repetitions, sizeof(int), &compare);
       for(i=0; i<low; i++) {
@@ -745,6 +762,7 @@ void print_node( struct ir_node * node) {
   switch (node->op) {
   case OP_NUMBER: printf("number (%i)", node->value); break;      
   case OP_DICE:   printf("dice"); break;
+  case OP_EXPLODE: printf("explode"); break;
   case OP_PLUS:   printf("+"); break;
   case OP_MINUS:  printf("-"); break;
   case OP_TIMES:  printf("*"); break;

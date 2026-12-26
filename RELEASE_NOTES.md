@@ -1,5 +1,10 @@
 ## Unreleased
 
+Use `roll 'd6!'` to roll again on every maximum and add the results.
+Rolling 6, 6 and 4 gives 16. Each die explodes independently, so
+`roll '4d6!h3'` keeps the three highest totals after all extra rolls.
+The `!=` reroll filter keeps its existing meaning.
+
 Roll Blood Bowl block dice with `roll db`, `roll 2db` or `roll 3db`.
 With multiple dice, the attacker chooses by default. For a defender's
 choice, use `roll 2db against` or `roll -- -2db`. Both forms also work

@@ -1,5 +1,13 @@
 2026-12-26  Matteo Corti  <matteo@corti.li>
 
+	* scanner.l, parser.y: Parse exploding dice with ! and preserve
+	the != filter (issue #8).
+	* roll.c, roll.h: Accumulate maximum rolls with overflow checks.
+	Evaluate each complete die before applying keep or drop modifiers.
+	Reject dice that always explode and guard against fixed test rolls.
+	* tests/dices.test: Check exploding rolls, modifiers and errors.
+	* README.md, roll.1.in: Document exploding dice and shell quoting.
+
 	* scanner.l, parser.y: Parse standalone Blood Bowl block rolls
 	with counts, for, against and negative counts (issue #5).
 	* roll.c (roll_block_dice, usage), roll.h: Display the rolled

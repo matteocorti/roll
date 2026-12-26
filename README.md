@@ -101,6 +101,26 @@ In some games, the above notation is expanded to allow for a multiplier, as in `
 
 Results are rounded up.
 
+### Exploding dice (!)
+
+Append `!` to a die to roll it again whenever it shows its maximum.
+Add every roll, including the last one. For example, if `d6!` rolls
+6, 6 and 4, the result is 16.
+
+Each die explodes independently. With `3d6!+4`, add 4 once after all
+three dice finish. With `4d6!h3`, keep the three highest accumulated
+totals. If the four dice give 6 followed by 2, then 5, 4 and 1, the
+result is 8 + 5 + 4 = 17.
+
+Use single quotes in the shell to protect the exclamation mark, as in
+`roll '4d6!h3'`. Use `roll -v 'd6!'` to see each roll.
+
+Ordinary dice need at least two sides. The maximum for `d%!` is 100
+and for `D66!` it is 66. Fudge and block dice cannot explode.
+Use either an explosion or a reroll filter on a die. For example,
+`d6!=2` still rerolls a 2. In test mode, a fixed roll that would
+explode forever (such as `d3!`) produces an error.
+
 ### Reroll filters
 
 It  is possible to specify restrictions on dice rolls telling which values to keep and which values to discard by putting a filter after the dice. If a value is to be discarded the dice is re-rolled until the result is valid value. You can specify to keep only values bigger (`>`), bigger or equal (`>=`), smaller (`<`), smaller or equal (`<=`) or different (`!=`) from a given number. The comparator is specified right after the the die specification (e.g., `1D6>2`).
@@ -151,7 +171,7 @@ expression   := term { "+" term | "-" term } .
 term         := number | factor [ ("*"|"x"|"/") number |
                 number ("*"|"/") factor | "(" expression ")" .
 factor       := number FilteredDice [ ("h"|"H"|"l"|"L"|"k"|"K") number ] | number FiltreredDice ("h"|"H"|"l"|"L") ("X") | FilteredDice .
-FilteredDice := dice | dice (">"|">="|"<"|"<="|"!=") number .
+FilteredDice := dice | dice "!" | dice (">"|">="|"<"|"<="|"!=") number .
 dice         := "d" | "D" | "w" | "W" | "t" | "T" [ number | "%" | "F" | "f" | "X" ]
 ```
 

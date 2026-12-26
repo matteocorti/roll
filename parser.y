@@ -47,6 +47,7 @@
 %token DICE
 %token D66
 %token DIV
+%token EXPLODE
 %token FUDGE
 %token HIGH
 %token LCURLY
@@ -320,6 +321,9 @@ term     : factor {
 
 filtered_dice : dice {
   $$ = $1;
+}
+| dice EXPLODE {
+  $$ = new_exploding_dice($1);
 }
 | dice GT NUMBER {
   $$ = new_op(OP_GT, $1, new_number($3));

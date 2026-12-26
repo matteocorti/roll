@@ -15,3 +15,37 @@ test_expression  3 D666
 test_expression 36 D66+d66
 test_expression 66 2D66
 test_expression 33 2D66h1
+
+test_expression  3 'd6!'
+test_expression 13 '3d6!+4'
+test_expression  9 '4d6!h3'
+test_expression  6 '3d6!l2'
+test_expression  9 '4d6!LX'
+test_expression  9 '4d6!HX'
+test_expression  3 'd6!=2'
+test_expression 33 'D66!'
+test_expression 33 'd%!'
+
+for expr in 'd0!' 'd1!' 'd3!' 'dF!' 'db!' 'd6!!' '2147483647+d6!'; do
+    if ./roll --test "$expr" >/dev/null 2>&1; then
+        echo "Unexpectedly accepted $expr in test mode"
+        exit 1
+    fi
+done
+
+# Reconstruct each die from the verbose trace, then keep the highest two.
+trace=$(./roll -v '3d2!h2') || exit 1
+echo "$trace" | awk '
+    /^d2 -> / {
+        total += $3
+        if ($3 == 1) {
+            if (!count || total < lowest) lowest = total
+            sum += total
+            count++
+            total = 0
+        }
+        next
+    }
+    /^[0-9]+$/ { result = $1; seen++ }
+    END { exit !(count == 3 && !total && seen == 1 && result == sum - lowest) }
+' || exit 1
