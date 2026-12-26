@@ -3,3 +3,4 @@ check-filenames =
 check-hidden =
 skip = ./depcomp,.git,roll-*,aclocal.m4
 ignore-words = .codespell-ignore
+ignore-regex = ^\.IP\s+\\\(b[u]\b
