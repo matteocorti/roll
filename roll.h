@@ -93,6 +93,7 @@
 #define OP_NE     13 /*!< Keep results different from        */
 #define OP_REP    14 /*!< Number of rolls (repetitions)      */
 #define OP_EXPLODE 15 /*!< Accumulate maximum rolls          */
+#define OP_SIGNED  16 /*!< Even-positive, odd-negative die   */
 
 /**
  * @struct ir_node
@@ -125,6 +126,7 @@ struct ir_node * new_number    ( int number );
 struct ir_node * new_op        ( unsigned short int op, struct ir_node * left, struct ir_node * right);
 struct ir_node * select_dice(struct ir_node *pool, int highest, int count);
 struct ir_node * new_filtered_dice(struct ir_node *dice, struct ir_node *filters);
+struct ir_node * new_signed_die(int sides, int explode);
 struct ir_node * new_exploding_dice(struct ir_node *dice);
 struct ir_node * new_dice      ( struct ir_node *  sides);
 

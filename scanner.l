@@ -43,6 +43,8 @@
 
     return NUMBER;
 }
+"+-"       { return PLUS_MINUS; }
+"±"         { return PLUS_MINUS; }
 \+          { return PLUS;    }
 
 \-          {

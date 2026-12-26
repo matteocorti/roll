@@ -101,6 +101,26 @@ In some games, the above notation is expanded to allow for a multiplier, as in `
 
 Results are rounded up.
 
+### Even-odd dice (+-dN or ±dN)
+
+Use `roll '+-d6'` or `roll '±d6'` to add even faces and subtract odd
+faces. For example, `roll '10+-d6'` gives 14 on a 4 and 7 on a 3.
+The number before the sign is a base value. To make three separate
+rolls, use `roll '3{+-d6}'`.
+
+With `+-d6!`, an initial 6 or 5 starts a chain. Roll again as long as
+the same face appears. Count each matching face with its original sign
+and discard the first different face, even if it is the other extreme.
+
+* 6, 6, 4 gives 12.
+* 5, 5, 5, 6 gives -15.
+* 6, 5 gives 6. An initial 4 gives 4 without a reroll.
+
+For `+-dN!`, the triggers are the highest even and highest odd faces.
+For example, `±d5!` triggers on 4 and 5. Use at least two sides with
+`!`. Quote the expression to protect `!` from the shell. Use
+`roll -v '+-d6!'` to see every roll, including the discarded face.
+
 ### Exploding dice (!)
 
 Append `!` to a die to roll it again whenever it shows its maximum.
@@ -178,10 +198,12 @@ d%         rolls 2 10-sided dices: one represents the tens and
 ### Grammar (EBNF)
 
 ```
-expression   := term { "+" term | "-" term } .
+expression   := term { "+" term | "-" term | signedTerm } .
+signedTerm   := signedDie [ ("*"|"x"|"/") number ] .
+signedDie    := ("+-"|"±") ("d"|"D"|"w"|"W"|"t"|"T") number [ "!" ] .
 term         := number | factor [ ("*"|"x"|"/") number |
                 number ("*"|"/") factor | "(" expression ")" .
-factor       := number | FilteredDice | number FilteredDice { selection } .
+factor       := number | signedDie | FilteredDice | number FilteredDice { selection } .
 selection    := ("h"|"H"|"k"|"K"|"l"|"L") number | ("h"|"H"|"k"|"K"|"l"|"L") "X" | "-H" | "-L" | "-h" | "-l" .
 FilteredDice := dice "!" | dice { filter } .
 filter       := (">"|">="|"<"|"<="|"!="|"<>") number .

@@ -60,6 +60,8 @@ void usage() {
   printf(" -d, --debug        debugging output\n");
 #endif
   printf("\nStack filters before keep/drop modifiers, e.g. '4d6>1<6k3-L'\n");
+  printf("\nEven-odd dice: +-d6 or ±d6 adds even faces and subtracts odd faces.\n");
+  printf("Use '+-d6!' to count consecutive repeats of an initial 5 or 6.\n");
   printf("\nExploding dice: append ! to roll again and add on every maximum (e.g. 2d6!)\n");
   printf("\nBlock dice: db, 2db, 3db, 2db for, 2db against, -- -2db, -- -3db\n");
   printf("\nPlease see the %s(1) man page for full documentation\n\n", PACKAGE_NAME);
@@ -527,6 +529,32 @@ static int direct_dice_range( struct ir_node * node, int * min, int * max ) {
   return TRUE;
 }
 
+struct ir_node *new_signed_die(int sides, int explode) {
+  if (sides < 1 || (explode && sides == 1)) {
+    error("Signed dice need a positive side count and at least two sides to explode");
+  }
+  struct ir_node *node = new_op(OP_SIGNED, NULL, new_number(sides));
+  node->value = explode;
+  return node;
+}
+
+static int roll_signed_die(int sides, int explode) {
+  int face = roll_dice(sides);
+  int contribution = face % 2 ? -face : face;
+  int total = contribution;
+
+  /* The two largest faces are the highest even and highest odd.
+   * Only repeats of the original face score, even if the other
+   * extreme ends the chain. */
+  if (explode && (face == sides || face == sides - 1)) {
+    if (test) error("Fixed test roll would explode forever");
+    while (roll_dice(sides) == face) {
+      total = checked_sum(total, contribution);
+    }
+  }
+  return total;
+}
+
 struct ir_node *new_exploding_dice(struct ir_node *dice) {
   int min, max;
   if (!direct_dice_range(dice, &min, &max) || min == max || min < 1) {
@@ -653,6 +681,10 @@ int roll_expression ( struct ir_node * node, int print ) {
       sum = roll_dice( roll_expression(cur->right, FALSE) );
       break;
       
+    case OP_SIGNED:
+      sum = roll_signed_die(cur->right->value, cur->value);
+      break;
+
     case OP_EXPLODE:
       limit = cur->right->value;
       do {
@@ -669,10 +701,14 @@ int roll_expression ( struct ir_node * node, int print ) {
                          roll_expression( cur->right, FALSE ) );
       break;
       
-    case OP_MINUS:
-      sum = checked_sum( roll_expression( cur->left,  FALSE ),
-                         -roll_expression( cur->right, FALSE ) );
+    case OP_MINUS: {
+      int lhs = roll_expression(cur->left, FALSE);
+      int rhs = roll_expression(cur->right, FALSE);
+      if ((rhs > 0 && lhs < INT_MIN + rhs) ||
+          (rhs < 0 && lhs > INT_MAX + rhs)) error("Overflow");
+      sum = lhs - rhs;
       break;
+    }
       
     case OP_TIMES:
       sum = checked_multiplication( roll_expression( cur->left,  FALSE ),
@@ -683,6 +719,7 @@ int roll_expression ( struct ir_node * node, int print ) {
       int dividend = roll_expression( cur->left,  FALSE );
       int divisor  = roll_expression( cur->right, FALSE );
       check_divisor(divisor);
+      if (dividend == INT_MIN && divisor == -1) error("Overflow");
       sum = (int)ceil( (double)dividend / divisor );
       break;
     }
@@ -740,6 +777,7 @@ void print_node( struct ir_node * node) {
   switch (node->op) {
   case OP_NUMBER: printf("number (%i)", node->value); break;      
   case OP_DICE:   printf("dice"); break;
+  case OP_SIGNED: printf("signed%s", node->value ? "!" : ""); break;
   case OP_EXPLODE: printf("explode"); break;
   case OP_PLUS:   printf("+"); break;
   case OP_MINUS:  printf("-"); break;

@@ -56,7 +56,7 @@
 %token LPAREN
 %token MINUS
 %token PERCENT
-%token PLUS
+%token PLUS PLUS_MINUS
 %token RCURLY
 %token RPAREN
 %token TIMES
@@ -72,7 +72,7 @@
 %type <node> dice
 %type <node> filtered_dice pool filters
 %type <int_type> comparator
-%type <node> term
+%type <node> term signed_die signed_term
 %type <node> factor
 %type <node> expression
 %type <node> expression_list
@@ -190,6 +190,9 @@ expression : term {
   $$ = $1;
 
  }
+| expression signed_term {
+  $$ = new_op(OP_PLUS, $1, $2);
+}
 | expression PLUS term {
 
 #ifdef DEBUG
@@ -214,7 +217,22 @@ expression : term {
 }
 ;
 
+/* The sign also acts as the addition operator in 10+-d6. */
+signed_die : PLUS_MINUS DICE NUMBER {
+  $$ = new_signed_die($3, FALSE);
+}
+| PLUS_MINUS DICE NUMBER EXPLODE {
+  $$ = new_signed_die($3, TRUE);
+}
+;
+
+signed_term : signed_die { $$ = $1; }
+| signed_die TIMES NUMBER { $$ = new_op(OP_TIMES, $1, new_number($3)); }
+| signed_die DIV NUMBER   { $$ = new_op(OP_DIV, $1, new_number($3)); }
+;
+
 factor : pool          { $$ = $1; }
+| signed_die           { $$ = $1; }
 | filtered_dice        { $$ = $1; }
 | NUMBER               { $$ = new_number($1); }
 ;

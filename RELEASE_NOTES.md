@@ -1,5 +1,11 @@
 ## Unreleased
 
+Use `roll '10+-d6'` or `roll '10±d6'` to add even rolls to 10 and
+subtract odd rolls. With `roll '+-d6!'`, only consecutive repeats of
+an initial 5 or 6 count. For example, 5, 5, 6 gives -10. The rule
+generalizes to the highest even and odd faces of any die with at
+least two sides. Ordinary `d6!` still adds the final roll.
+
 Use `roll '3d6>1<6'` to reroll both ones and sixes, or
 `roll '4d6>1k3+2'` to reroll ones, keep the highest three and add 2.
 Filters apply together to each die. Keep and drop operations run from

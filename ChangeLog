@@ -1,5 +1,13 @@
 2026-12-26  Matteo Corti  <matteo@corti.li>
 
+	* scanner.l, parser.y: Parse +-dN and ±dN with an optional base
+	value and explosion suffix (issue #12).
+	* roll.c, roll.h: Add even faces and subtract odd faces. Count
+	consecutive repeats of the highest even or odd face with !.
+	* tests/dices.test: Check signed arithmetic, explosion traces,
+	overflow and invalid rolls.
+	* README.md, roll.1.in: Document signed dice and examples.
+
 	* parser.y, scanner.l: Allow multiple filters and chained selections.
 	Accept -H and -L as aliases for HX and LX (issue #10).
 	* roll.c, roll.h: Validate filters together and apply selections

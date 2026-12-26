@@ -106,6 +106,28 @@ natural number.
 
 Results are rounded up.
 
+.SH Even-odd dice (+\-dN or \(+-dN)
+Use roll '+\-d6' or roll '\(+-d6' to add even faces and subtract odd
+faces. For example, roll '10+\-d6' gives 14 on a 4 and 7 on a 3.
+The number before the sign is a base value. To make three separate
+rolls, use roll '3{+\-d6}'.
+.PP
+With +\-d6!, an initial 6 or 5 starts a chain. Roll again as long as
+the same face appears. Count each matching face with its original sign
+and discard the first different face, even if it is the other extreme.
+
+.IP \(bu 2
+6, 6, 4 gives 12.
+.IP \(bu 2
+5, 5, 5, 6 gives \-15.
+.IP \(bu 2
+6, 5 gives 6. An initial 4 gives 4 without a reroll.
+.PP
+For +\-dN!, the triggers are the highest even and highest odd faces.
+For example, \(+-d5! triggers on 4 and 5. Use at least two sides with
+!. Quote the expression to protect ! from the shell. Use
+roll \-v '+\-d6!' to see every roll, including the discarded face.
+
 .SH Exploding dice (!)
 
 Append ! to a die to roll it again whenever it shows its maximum.
@@ -196,12 +218,16 @@ d%         rolls 2 10-sided dices: one represents the tens and
 
 .PD 0
 .TP
-expression   := term { "+" term | "-" term } .
+expression   := term { "+" term | "-" term | signedTerm } .
+.TP
+signedTerm   := signedDie [ ("*"|"x"|"/") number ] .
+.TP
+signedDie    := ("+-"|"\(+-") ("d"|"D"|"w"|"W"|"t"|"T") number [ "!" ] .
 .TP
 term         := number | factor [ ("*"|"/") number |
          number ("*"|"/") factor | "(" expression ")" .
 .TP
-factor       := number | FilteredDice | number FilteredDice { selection } .
+factor       := number | signedDie | FilteredDice | number FilteredDice { selection } .
 .TP
 selection    := ("h"|"H"|"k"|"K"|"l"|"L") number | ("h"|"H"|"k"|"K"|"l"|"L") "X" | "-H" | "-L" | "-h" | "-l" .
 .TP

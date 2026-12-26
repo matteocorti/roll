@@ -1,3 +1,4 @@
+* Unreleased: Added even-odd dice (`+-dN` or `±dN`) and matching-face explosions (`+-dN!`) for issue #12.
 * Unreleased: Stack reroll filters and keep/drop modifiers, including `-H` and `-L` (issue #10).
 * Unreleased: Added exploding dice (`d6!`). Each maximum adds another roll before keep or drop modifiers apply.
 * Unreleased: Added Blood Bowl block dice (`db`, `2db`, `3db`) with attacker or defender choice.

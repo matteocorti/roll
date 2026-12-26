@@ -84,3 +84,42 @@ echo "$trace" | awk '
         exit !(n == 8 && seen == 1 && result == sorted[4] + sorted[5] + 2)
     }
 ' || exit 1
+
+# The fixed test face is 3, so a signed roll contributes -3.
+test_expression -3 '+-d6'
+test_expression -3 '±d6'
+test_expression -3 '+-d10!'
+test_expression -3 '±d5!'
+test_expression  7 '10+-d6'
+test_expression  4 '10±d6!*2'
+test_expression  4 '10+-d6+-d6'
+test_expression -6 '2*+-d6'
+test_expression  9 '10+-d6!+2'
+
+for expr in '+-d0' '±d1!' '+-d3!' '±d4!' '0-2147483647+-d6' '0-(0-2147483645+-d6)'; do
+    if ./roll --test "$expr" >/dev/null 2>&1; then
+        echo "Unexpectedly accepted $expr in test mode"
+        exit 1
+    fi
+done
+
+# Check every chain against its trace. On d2 every first face triggers
+# a second roll, and any change of face must end the chain without scoring.
+for sides in 2 5 6; do
+    trace=$(./roll -v "100{+-d${sides}!}") || exit 1
+    echo "$trace" | awk -v sides="$sides" '
+        $2 == "->" {
+            if (done) exit 1
+            if (!face) face = $3
+            if ($3 == face) total += (face % 2 ? -face : face)
+            done = ($3 != face || face < sides - 1)
+            next
+        }
+        /^-?[0-9]+$/ {
+            if (!done || $1 != total) exit 1
+            face = total = done = 0
+            count++
+        }
+        END { if (count != 100 || face) exit 1 }
+    ' || exit 1
+done
