@@ -9,7 +9,7 @@ see INSTALL on how to compile and install roll and the man page for instructions
 ## Synopsis
 
 ```
-roll [-hpsv] [--version] expression
+roll [-hpsv] [--version] [--] expression
 ```
 
 ## Description
@@ -58,6 +58,32 @@ If you want to roll a single 100-sided die use the "`d100`" notation.
 ### d10x
 
 d10x is equivalent to d10 x d10 and gives a non-linear distribution.
+
+### Blood Bowl block dice (`db`)
+
+Roll one block die with `db` or `1db`. Each die has six faces. Push appears
+twice, and Attacker Down, Both Down, Defender Stumbles and Defender Down
+each appear once.
+
+With two or three dice, roll prints every face and tells you who chooses.
+The player makes the choice.
+
+| Who chooses | Two dice | Three dice |
+| --- | --- | --- |
+| Attacker | `2db` or `2db for` | `3db` or `3db for` |
+| Defender | `2db against` or `-2db` | `3db against` or `-3db` |
+
+Use `--` before a negative count to end option parsing. For example,
+
+```console
+$ roll 2db
+Push, Defender Down (attacker chooses)
+$ roll -- -2db
+Attacker Down, Push (defender chooses)
+```
+
+Block dice must stand alone. They cannot be combined with arithmetic,
+filters, keep or drop modifiers, repetitions or comma-separated rolls.
 
 ### D66
 

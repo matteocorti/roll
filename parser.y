@@ -40,6 +40,9 @@
   int              int_type;
 }
 
+%token END 0
+%token <int_type> BLOCK
+%token FOR AGAINST
 %token COMMA
 %token DICE
 %token D66
@@ -63,6 +66,7 @@
 %token NE
 %token <int_type> NUMBER
 
+%type <int_type> block_choice
 %type <node> dice
 %type <node> filtered_dice
 %type <node> term
@@ -81,6 +85,20 @@ roll : top_level_expression_list {
       printf("sum: %i\n", $1);
     }  
 }
+| BLOCK block_choice END {
+    roll_block_dice($1, $2);
+}
+| MINUS BLOCK END {
+    if ($2 < 2) {
+      error("Negative block counts must be -2 or -3");
+    }
+    roll_block_dice($2, TRUE);
+}
+;
+
+block_choice : /* empty */ { $$ = FALSE; }
+| FOR     { $$ = FALSE; }
+| AGAINST { $$ = TRUE; }
 ;
 
 top_level_expression_list : top_level_expression {

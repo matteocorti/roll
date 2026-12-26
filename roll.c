@@ -59,6 +59,7 @@ void usage() {
 #ifdef DEBUG
   printf(" -d, --debug        debugging output\n");
 #endif
+  printf("\nBlock dice: db, 2db, 3db, 2db for, 2db against, -- -2db, -- -3db\n");
   printf("\nPlease see the %s(1) man page for full documentation\n\n", PACKAGE_NAME);
 
 }
@@ -70,6 +71,21 @@ void usage() {
 void error(char * message) {
   fprintf(stderr, "\nError: %s\n", message);
   exit(EXIT_FAILURE);
+}
+
+/* Block faces are choices, so keep them out of the numeric evaluator. */
+void roll_block_dice(int count, int defender) {
+  static const char *const faces[] = {
+    "Attacker Down", "Both Down", "Push", "Push", "Defender Stumbles", "Defender Down"
+  };
+
+  for (int i = 0; i < count; ++i) {
+    printf("%s%s", i ? ", " : "", faces[roll(6) - 1]);
+  }
+  if (count > 1) {
+    printf(" (%s chooses)", defender ? "defender" : "attacker");
+  }
+  putchar('\n');
 }
 
 /*!

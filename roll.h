@@ -116,6 +116,7 @@ int checked_sum( int op1, int op2 );
 int checked_multiplication( int op1, int op2 );
 
 extern int roll( int dice );
+void roll_block_dice(int count, int defender);
 extern int roll_expression ( struct ir_node * node, int print );
 
 struct ir_node * allocate_node ( void  );

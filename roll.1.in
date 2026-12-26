@@ -5,7 +5,7 @@
 .SH NAME
 @PACKAGE_NAME@ \- rolls a user-defined dice sequence
 .SH SYNOPSIS
-.BR "@PACKAGE_NAME@ " "[" "-hpsv"  "] [" "--version" "] expression"
+.BR "@PACKAGE_NAME@ " "[" "-hpsv"  "] [" "--version" "] [--] expression"
 .SH DESCRIPTION
 .B @PACKAGE_NAME@
 Rolls a user-defined dice sequence. The dices to roll are defined
@@ -62,6 +62,29 @@ If you want to roll a single 100-sided die use the "d100" notation.
 .SH d10x
 
 d10x is equivalent to d10 x d10 and gives a non-linear distribution.
+
+.SH Blood Bowl block dice (db)
+Use db or 1db to roll one block die.
+Push appears on two faces.
+Attacker Down, Both Down, Defender Stumbles and Defender Down each appear once.
+.PP
+For two or three dice, all faces are displayed and the indicated player chooses.
+The attacker chooses with 2db or 3db, optionally followed by the word for.
+The defender chooses with 2db against or 3db against.
+The equivalent negative counts require \-\- to end option parsing.
+.PP
+.nf
+roll 2db
+Push, Defender Down (attacker chooses)
+roll \-\- \-2db
+Attacker Down, Push (defender chooses)
+roll \-\- \-3db
+Both Down, Push, Defender Down (defender chooses)
+.fi
+.PP
+Block dice must stand alone.
+Arithmetic, filters, keep or drop modifiers, repetitions and comma-separated
+rolls are unavailable for block dice.
 
 .SH D66
 

@@ -79,6 +79,13 @@ D66 {
 return D66;
 }
 
+[1-3]?[dD][bB] {
+  yylval.int_type = yyleng == 2 ? 1 : yytext[0] - '0';
+  return BLOCK;
+}
+"for"       { return FOR;     }
+"against"   { return AGAINST; }
+
 f|F         { return FUDGE;   }
 h|H|k|K     { return HIGH;    }
 l|L         { return LOW;     }

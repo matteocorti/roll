@@ -6,3 +6,31 @@ test_expression  9 4d6h3
 test_expression  9 4d6l3
 test_expression  9 4d6LX
 test_expression  9 4d6HX
+
+# In test mode every d6 shows 3 (Push).
+test_block() {
+    expected=$1
+    shift
+    actual=$(./roll --test -- "$@") || exit 1
+    if [ "$actual" != "$expected" ]; then
+        echo "For $* expected '$expected', got '$actual'"
+        exit 1
+    fi
+}
+
+test_block Push db
+test_block Push 1db
+test_block "Push, Push (attacker chooses)" 2db
+test_block "Push, Push (attacker chooses)" 2db for
+test_block "Push, Push, Push (attacker chooses)" 3DB
+test_block "Push, Push (defender chooses)" -2db
+test_block "Push, Push (defender chooses)" 2db against
+test_block "Push, Push, Push (defender chooses)" -3db
+test_block "Push, Push, Push (defender chooses)" "3db against"
+
+for expr in 0db 4db -1db -4db "-2db for" db+1 1+db db,db '2{db}' 'db>1' 2dbh1; do
+    if ./roll --test -- "$expr" >/dev/null 2>&1; then
+        echo "Unexpectedly accepted $expr"
+        exit 1
+    fi
+done

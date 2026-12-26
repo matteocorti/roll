@@ -1,5 +1,14 @@
 2026-12-26  Matteo Corti  <matteo@corti.li>
 
+	* scanner.l, parser.y: Parse standalone Blood Bowl block rolls
+	with counts, for, against and negative counts (issue #5).
+	* roll.c (roll_block_dice, usage), roll.h: Display the rolled
+	faces and identify the player who chooses.
+	* tests/special.test: Check block results and invalid expressions.
+	* README.md, roll.1.in: Document block dice and command examples.
+
+2026-12-26  Matteo Corti  <matteo@corti.li>
+
 	* configure.ac, Makefile.am: Bump the version to 2.8.0.
 	* scanner.l, parser.y, roll.h: Distinguish D66 from d66 (issue #4).
 	* roll.c (roll_dice, direct_dice_range): Roll two six-sided dice

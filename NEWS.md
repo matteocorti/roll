@@ -1,3 +1,4 @@
+* Unreleased: Added Blood Bowl block dice (`db`, `2db`, `3db`) with attacker or defender choice.
 * 2026-12-26, 2.8.0: Added `D66` for tens and units rolls. Use `d66` for a 66-sided die.
 * 2026-05-13, 2.7.0: fixed a bug when rolling a 0-sides dice
 * 2022-02-24, 2.6.1: support for bash-completion
