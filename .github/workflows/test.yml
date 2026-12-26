@@ -61,7 +61,7 @@ jobs:
           - distro: 'ubuntu:latest'
             pre: >-
               apt-get update &&
-              DEBIAN_FRONTEND=noninteractive apt-get -y install autoconf automake gcc make bison pandoc flex pkg-config
+              DEBIAN_FRONTEND=noninteractive apt-get -y install autoconf automake gcc libc6-dev make bison pandoc flex pkg-config
           - distro: 'alpine:latest'
             pre: >-
               apk update &&
