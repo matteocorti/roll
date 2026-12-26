@@ -48,6 +48,7 @@
  * Constant representing a Fudge dice (+1, -1, 0)
  */
 #define FUDGE_DICE      -2
+#define D66_DICE        -3  /*!< Two d6 read as tens and units */
 
 
 #ifndef HAVE_SRANDOMDEV

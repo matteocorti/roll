@@ -104,6 +104,11 @@ int roll_dice(int sides) {
       result = d10*10 + d1;
     }
 
+  } else if ( sides == D66_DICE ) {
+    int tens = roll_dice(6);
+    int units = roll_dice(6);
+    result = tens * 10 + units;
+
   } else if ( sides == FUDGE_DICE ) {
 
     result = roll(3) - 2;
@@ -480,6 +485,12 @@ static int direct_dice_range( struct ir_node * node, int * min, int * max ) {
   if (sides == HUNDRED) {
     *min = 1;
     *max = 100;
+    return TRUE;
+  }
+
+  if (sides == D66_DICE) {
+    *min = 11;
+    *max = 66;
     return TRUE;
   }
 

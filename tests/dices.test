@@ -9,3 +9,9 @@ test_expression  1 1DF
 test_expression  9 d10X
 test_expression  0 42d0
 test_expression  0 0d6
+test_expression 33 D66
+test_expression  3 d66
+test_expression  3 D666
+test_expression 36 D66+d66
+test_expression 66 2D66
+test_expression 33 2D66h1

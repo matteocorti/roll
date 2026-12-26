@@ -68,10 +68,12 @@ d|D|w|W|t|T {
 return DICE;
 }
 
-DD66 {
+ /* Leave longer side counts such as D666 to the number scanner. */
+D66[0-9]    { yyless(1); return DICE; }
+D66 {
 #ifdef DEBUG
   if (debug_flag > 0) {
-    printf("[DBG] [SCAN] DD66\n");
+    printf("[DBG] [SCAN] D66\n");
   }
 #endif
 return D66;

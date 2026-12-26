@@ -59,6 +59,12 @@ If you want to roll a single 100-sided die use the "`d100`" notation.
 
 d10x is equivalent to d10 x d10 and gives a non-linear distribution.
 
+### D66
+
+`D66` rolls two six-sided dice. The first gives the tens digit and the second
+gives the units digit. For example, a 2 followed by a 5 gives 25.
+Lowercase `d66` rolls one 66-sided die.
+
 ### Fudge dice (`dF` or `df`)
 
 The Fudge role-playing game system uses customized "Fudge dice" which have an equal number of plus, minus and blank sides.

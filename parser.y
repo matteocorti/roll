@@ -327,6 +327,9 @@ dice       : DICE NUMBER {
 | DICE {
   $$ = new_dice(new_number(6));
   }
+| D66 {
+  $$ = new_dice(new_number(D66_DICE));
+}
 | DICE PERCENT {
   $$ = new_dice(new_number(HUNDRED));
  }

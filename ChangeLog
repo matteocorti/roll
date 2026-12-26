@@ -1,3 +1,12 @@
+2026-12-26  Matteo Corti  <matteo@corti.li>
+
+	* configure.ac, Makefile.am: Bump the version to 2.8.0.
+	* scanner.l, parser.y, roll.h: Distinguish D66 from d66 (issue #4).
+	* roll.c (roll_dice, direct_dice_range): Roll two six-sided dice
+	for D66 and use 11 and 66 as the filter bounds.
+	* tests/dices.test: Cover D66, d66, longer side counts and modifiers.
+	* README.md, roll.1.in: Document the case distinction.
+
 2026-05-13  Matteo Corti  <matteo@corti.li>
 
         * roll.c (roll): fixed a bug when rolling a 0-sides dice
