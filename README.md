@@ -225,3 +225,18 @@ filter       := (">"|">="|"<"|"<="|"!="|"<>") number .
 dice         := "d" | "D" | "w" | "W" | "t" | "T" [ number | "%" | "F" | "f" | "X" ]
 ```
 
+## Publishing a release
+
+Update the version in `configure.ac` and `Makefile.am`, review `NEWS.md`,
+`ChangeLog` and `RELEASE_NOTES.md`, and commit the release changes.
+The full contents of `RELEASE_NOTES.md` become the GitHub release notes.
+
+Run `./utils/publish.sh --dry-run` to build the current commit in a temporary
+directory, check the version, manual date and copyright years, run the
+tests and create `roll-VERSION.tar.gz` in the repository root. This
+works offline and excludes uncommitted changes.
+
+Push the release commit to GitHub, then run `./utils/publish.sh` with an
+authenticated GitHub CLI (`gh`). Review the notes and confirm to publish
+the archive as `vVERSION`. The script fetches the new tag without
+merging changes. Publishing triggers the RPM workflow.

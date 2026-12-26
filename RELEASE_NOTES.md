@@ -1,4 +1,4 @@
-## Unreleased
+## 2.8.0
 
 Source builds no longer require `pkg.m4` to generate a working
 `configure` script. This addresses the failure reported on FreeBSD
@@ -29,8 +29,6 @@ With multiple dice, the attacker chooses by default. For a defender's
 choice, use `roll 2db against` or `roll -- -2db`. Both forms also work
 with three dice. The command displays every face and leaves the choice
 to the player. Block rolls are standalone expressions.
-
-## 2.8.0
 
 `D66` now rolls two six-sided dice. The first gives the tens digit and the second gives the units digit. For example, rolling 3 followed by 6 gives 36.
 
